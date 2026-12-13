@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
-public class DesktopVRSimulator : MonoBehaviour
+public class PlayerController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform playerCamera;
@@ -35,26 +35,28 @@ public class DesktopVRSimulator : MonoBehaviour
         LookAround();
         UpdateHands();
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
+        Keyboard keyboard = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             Cursor.lockState = CursorLockMode.None;
-        }
 
-        if (Mouse.current.leftButton.wasPressedThisFrame &&
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame &&
             Cursor.lockState != CursorLockMode.Locked)
-        {
             Cursor.lockState = CursorLockMode.Locked;
-        }
     }
 
     private void MovePlayer()
     {
         Vector2 input = Vector2.zero;
+        Keyboard keyboard = Keyboard.current;
 
-        if (Keyboard.current.wKey.isPressed) input.y += 1;
-        if (Keyboard.current.sKey.isPressed) input.y -= 1;
-        if (Keyboard.current.dKey.isPressed) input.x += 1;
-        if (Keyboard.current.aKey.isPressed) input.x -= 1;
+        if (keyboard != null)
+        {
+            if (keyboard.wKey.isPressed) input.y += 1;
+            if (keyboard.sKey.isPressed) input.y -= 1;
+            if (keyboard.dKey.isPressed) input.x += 1;
+            if (keyboard.aKey.isPressed) input.x -= 1;
+        }
 
         Vector3 forward = playerCamera.forward;
         Vector3 right = playerCamera.right;
@@ -78,10 +80,11 @@ public class DesktopVRSimulator : MonoBehaviour
 
     private void LookAround()
     {
-        if (Cursor.lockState != CursorLockMode.Locked)
+        Mouse mouse = Mouse.current;
+        if (Cursor.lockState != CursorLockMode.Locked || mouse == null)
             return;
 
-        Vector2 mouseInput = Mouse.current.delta.ReadValue();
+        Vector2 mouseInput = mouse.delta.ReadValue();
 
         float mouseX = mouseInput.x * mouseSensitivity;
         float mouseY = mouseInput.y * mouseSensitivity;

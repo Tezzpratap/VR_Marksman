@@ -1,0 +1,89 @@
+Unity VR Advanced Practical Test 
+Estimated time: about 3 days 
+Hi, 
+This is a VR task to see how you build, structure, and optimise a real project in Unity. 
+Use Unity 2022.3.62f2 on Windows with DX11. The target is a Quest 3 over PC Link at a steady 90 FPS. 
+Do not use XR Interaction Toolkit or the Meta Interaction SDK for the interaction layer. You can use the 
+XR plugin or Meta XR Core SDK for tracking and input only. 
+ 
+What to build: a networked VR shooting range 
+Two players share a range over LAN and shoot moving targets with a realistic pistol and a rifle. 
+Everything below is part of one project. 
+ 
+1. Custom interaction layer 
+• Write your own grab system. Objects should be held with physics joints or a velocity-driven follow, not 
+simply parented to the hand. 
+• Two-handed rifle hold with a stable aim. The off-hand should steer the barrel, and the stock should 
+settle against the shoulder. 
+• Throw and drop should keep the correct hand velocity. Handing a gun from one hand to the other 
+must never lose or duplicate it. 
+• Left-handed mode, and a seated mode that fixes the floor offset. 
+ 
+2. Weapon system 
+• Semi, burst and full-auto fire modes, with a fire rate that stays accurate even when the frame rate 
+dips. 
+• Physical reload: eject the magazine, insert a new one, rack the slide. Add a chambered round and a 
+jam that the player has to clear. 
+• Procedural recoil that depends on grip (one hand or two) and on weapon weight. 
+• All weapon behaviour comes from ScriptableObjects. A designer should be able to make a new 
+weapon without touching code. 
+
+3. Ballistics 
+•  Simulated bullets with drop and a simple wind force. No hitscan. 
+• Surface materials (wood, metal, glass) decide if a bullet stops, goes through or ricochets, and how 
+much damage it loses. 
+• Support at least 500 live bullets at the same time with zero GC allocations. Use batched raycasts with 
+the Job System and Burst. 
+• Fast bullets must never tunnel through thin geometry. 
+ 
+4. Targets 
+• At least 4 target types with different movement (strafing, popping up, zig-zag, an armoured one with 
+weak points). 
+• Hit zones with damage multipliers, and a reaction when hit (not just disappearing). 
+• 300 targets on screen at once, running at frame budget. Use GPU instancing or the SRP Batcher, and 
+move their logic out of per-object Update calls. 
+• Everything is pooled. No Instantiate or Destroy after startup. 
+ 
+5. Multiplayer 
+• Two players over LAN using Netcode for GameObjects. One of them is the host and plays on the Quest 
+as well. 
+• The server decides what counts as a hit. Clients only predict. Add lag compensation so shots feel fair 
+at around 80 ms of latency. 
+• Both players see the same targets and the same score. A player who joins late gets the correct state. 
+• Disconnect and reconnect should not break the session. 
+ 
+6. Replay 
+•  Record the last 30 seconds of a round and play it back in the world as ghost players and bullets. 
+•  Keep the recording compact. Tell us how many KB per second you ended up with. 
+ 
+ 
+
+7. Comfort, UI and settings 
+•  World-space UI with a controller ray and poke. Nothing is locked to the head. 
+•  Snap turn, smooth turn and a comfort vignette, all switchable. 
+• Settings and high scores saved to a versioned JSON file. An old save file must still load after you 
+change the format. 
+ 
+8. Code quality and tooling 
+• Split the project into assembly definitions with a clear dependency direction. No singletons, and no 
+static state that survives a domain reload. 
+• Unit tests for the pooling, the ballistics maths and the fire-mode state machine. At least a few 
+PlayMode tests too. 
+• One custom editor tool for a designer, for example a weapon tuning window with a live preview, or a 
+range layout tool with gizmos. 
+• A batch-mode build script that makes a Windows build without opening the editor. 
+ 
+9. Performance proof 
+•  Hold 90 FPS (11.1 ms) with 300 targets, 500 bullets and the second player connected. 
+• Add Profiler markers around your own systems and include two Profiler captures: one of the worst 
+moment and one of a normal moment. 
+• Show zero GC allocations per frame after warm-up, with a screenshot of the Profiler as proof. 
+ 
+What to send back 
+• A Git repo with a readable commit history, or the project zipped without the Library folder. 
+• A README with setup steps, an architecture diagram, and a list of what you did and what you 
+skipped, with the reason for each. 
+• A short note on the three hardest problems you hit and how you solved them. 
+• A 2 minute recording from inside the headset showing two players, and the Profiler captures. 
+We will ask you to walk us through your code and explain your choices in the follow-up call, so only 
+submit what you understand. 
