@@ -37,7 +37,7 @@ public class GrabbableObject : MonoBehaviour
 
         rb.position = transform.position;
         rb.rotation = transform.rotation;
-        rb.linearVelocity = Vector3.zero;
+        rb.velocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
         joint = gameObject.AddComponent<FixedJoint>();
@@ -57,7 +57,7 @@ public class GrabbableObject : MonoBehaviour
         if (joint != null)
             Destroy(joint);
 
-        rb.linearVelocity = throwVelocity;
+        rb.velocity = throwVelocity;
         IsGrabbed = false;
     }
 
@@ -81,7 +81,7 @@ public class GrabbableObject : MonoBehaviour
         {
             bulletRb.useGravity = true;
             bulletRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            bulletRb.linearVelocity = dir * speed;
+            bulletRb.velocity = dir * speed;
         }
     }
 }
