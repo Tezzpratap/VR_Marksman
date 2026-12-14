@@ -135,7 +135,7 @@ GameObject:
   - component: {fileID: 17339700}
   m_Layer: 0
   m_Name: Cube (1)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -274,7 +274,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 5
   startPoint: {fileID: 84200528}
   endPoint: {fileID: 420188719}
@@ -373,7 +373,7 @@ GameObject:
   - component: {fileID: 53040670}
   m_Layer: 0
   m_Name: Cube (2)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -512,7 +512,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 4
   startPoint: {fileID: 757809516}
   endPoint: {fileID: 1029888287}
@@ -566,7 +566,7 @@ GameObject:
   - component: {fileID: 147630427}
   m_Layer: 0
   m_Name: Cube (7)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -705,7 +705,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 3
   startPoint: {fileID: 1367373426}
   endPoint: {fileID: 1184657484}
@@ -812,7 +812,7 @@ GameObject:
   - component: {fileID: 322937029}
   m_Layer: 0
   m_Name: Cube
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -951,7 +951,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 3
   startPoint: {fileID: 1498575739}
   endPoint: {fileID: 780492761}
@@ -2446,7 +2446,7 @@ GameObject:
   - component: {fileID: 907422329}
   m_Layer: 0
   m_Name: Cube (6)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2585,7 +2585,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 3
   startPoint: {fileID: 1041279394}
   endPoint: {fileID: 475163535}
@@ -2608,7 +2608,7 @@ GameObject:
   - component: {fileID: 908365862}
   m_Layer: 0
   m_Name: Cube (4)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2747,7 +2747,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 7
   startPoint: {fileID: 2100149920}
   endPoint: {fileID: 1179343447}
@@ -2770,7 +2770,7 @@ GameObject:
   - component: {fileID: 915695700}
   m_Layer: 0
   m_Name: Cube (8)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2909,7 +2909,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 5
   startPoint: {fileID: 1122763141}
   endPoint: {fileID: 538816584}
@@ -3284,6 +3284,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1129119568}
+  - component: {fileID: 1129119569}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -3306,6 +3307,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1129119569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1129119567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e258d096bc4d13469e2916ccc6d6b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VRMarksman.Runtime::WeaponManager
+  leftHandRb: {fileID: 6430821180658313813}
+  rightHandRb: {fileID: 6554154504205504571}
+  grabRadius: 0.25
+  weapons:
+  - gunName: Rifel
+    gunObject: {fileID: 2091220043}
+    bulletPrefab: {fileID: 6152012165266093810, guid: ec0581e8aa214204b9f01884e77f846c, type: 3}
+    damage: 86
+    magazineSize: 2
+    muzzleSpeed: 830
+    fireCooldown: 2
+    currentAmmo: 0
+    nextFireTime: 0
 --- !u!1 &1166221012
 GameObject:
   m_ObjectHideFlags: 0
@@ -4863,7 +4889,7 @@ GameObject:
   - component: {fileID: 2073205065}
   m_Layer: 0
   m_Name: Cube (5)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5002,7 +5028,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 4
   startPoint: {fileID: 1237993211}
   endPoint: {fileID: 464226305}
@@ -5154,7 +5180,7 @@ GameObject:
   - component: {fileID: 2116034091}
   m_Layer: 0
   m_Name: Cube (3)
-  m_TagString: Untagged
+  m_TagString: Target
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -5293,7 +5319,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: VRMarksman.Runtime::MovingObject
   mode: 1
   health: 25
-  winGamePanel: {fileID: 0}
+  winGamePanel: {fileID: 30673414}
   moveSpeed: 6
   startPoint: {fileID: 560447119}
   endPoint: {fileID: 981582515}
@@ -6637,7 +6663,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabController
   leftHandRb: {fileID: 6430821180658313813}
-  rightHandRb: {fileID: 0}
+  rightHandRb: {fileID: 6554154504205504571}
   grabRadius: 0.5
 --- !u!1 &6490630157605125713
 GameObject:
@@ -6731,7 +6757,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f265024cd0956745b1726f77f753b54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabController
-  leftHandRb: {fileID: 0}
+  leftHandRb: {fileID: 6430821180658313813}
   rightHandRb: {fileID: 6554154504205504571}
   grabRadius: 0.5
 --- !u!4 &6555614701938892856
