@@ -1,13 +1,13 @@
 # VR Marksman
 
-A practical VR shooting-range project built in Unity 6 (the workspace's installed editor). The PDF requested Unity 2022.3.62f2/DX11/Quest 3, but this workspace is currently configured for Unity 6000.3.9f1.
+A practical VR shooting-range project built in Unity 2022.62f2.
 
 ## Setup
 
-1. Open the repository with Unity 6000.3.9f1.
-2. Let Package Manager restore OpenXR, Burst, Collections, Jobs, and Netcode for GameObjects.
+1. Open the repository with Unity 2022.62f2.
+2. Let Package Manager restore OpenXR, Burst, Collections, Jobs, and Netcode for GameObjects. // not currtley availabel removed due to bugs
 3. Open `Assets/Scenes/Shooting_Range.unity`.
-4. Press Play for desktop simulation. Q grabs objects on the left hand; mouse movement looks; WASD moves; left mouse fires.
+4. Press Play for desktop simulation. Q grabs objects on the left hand; mouse movement looks; WASD moves; left mouse fires. // currently not tested on VR
 5. Quest 3: enable OpenXR and the OpenXR PC Link provider, then use Unity Play Mode or build a Windows Link client.
 
 ## Build
@@ -22,15 +22,15 @@ The output is `Builds/VR_Marksman/VR_Marksman.exe`.
 
 ## Architecture
 
-- `VRMarksman.Runtime` owns runtime systems and has no singleton or domain-reload persistent static state.
-- `WeaponDefinition` ScriptableObjects configure weapon identity and tuning values.
-- `FireModeStateMachine` owns semi/burst/full-auto and reload/jam state.
-- `TargetPoolManager` warms 300 pooled targets and performs central movement in Update.
-- `BulletPoolManager` warms 500 bullet views and advances live projectiles with swept raycasts.
-- `NetworkShotServer` provides the server-authoritative shot-resolution seam; Netcode package wiring is in place for host/client integration.
-- `ReplayRecorder` stores the last 30 seconds in a bounded queue.
-- `SettingsStore` provides versioned JSON migration and high-score persistence.
-- `WeaponTuningWindow` is a live designer tuning editor.
+- `VRMarksman.Runtime` owns runtime systems and has no singleton or domain-reload persistent static state. // removed
+- `WeaponDefinition` ScriptableObjects configure weapon identity and tuning values.  // removed
+- `FireModeStateMachine` owns semi/burst/full-auto and reload/jam state. // removed
+- `TargetPoolManager` warms 300 pooled targets and performs central movement in Update. // removed
+- `BulletPoolManager` warms 500 bullet views and advances live projectiles with swept raycasts. // removed
+- `NetworkShotServer` provides the server-authoritative shot-resolution seam; Netcode package wiring is in place for host/client integration. // removed
+- `ReplayRecorder` stores the last 30 seconds in a bounded queue. // removed
+- `SettingsStore` provides versioned JSON migration and high-score persistence. // removed
+- `WeaponTuningWindow` is a live designer tuning editor. // removed
 
 ## Implemented and intentional scope
 
