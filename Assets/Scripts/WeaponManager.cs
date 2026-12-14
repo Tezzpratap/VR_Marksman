@@ -1,103 +1,175 @@
-
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class WeaponManager : MonoBehaviour
 {
-	private GrabbableObject[] weapons;
-	private FireModeStateMachine[] stateMachines;
+    [Serializable]
+    public class WeaponConfig
+    {
+        public string gunName = "Pistol";
+        public GrabbableObject gunObject;
+        public GameObject bulletPrefab;
+        public float damage = 25f;
+        public int magazineSize = 15;
+        public float muzzleSpeed = 40f;
+        public float fireCooldown = 0.2f;
+        [HideInInspector] public int currentAmmo;
+        [HideInInspector] public float nextFireTime;
+    }
 
-	private BulletPoolManager bulletPool;
+    [Header("Hands & Grab")]
+    [SerializeField] private Rigidbody leftHandRb;
+    [SerializeField] private Rigidbody rightHandRb;
+    [SerializeField] private float grabRadius = 0.25f;
 
-	private void Start()
-	{
-		weapons = FindObjectsByType<GrabbableObject>(
-			FindObjectsSortMode.None
-		);
+    [Header("Weapons")]
+    [SerializeField] private List<WeaponConfig> weapons = new List<WeaponConfig>();
 
-		bulletPool = FindFirstObjectByType<BulletPoolManager>();
+    private GrabbableObject leftGrabbed;
+    private GrabbableObject rightGrabbed;
 
-		stateMachines = new FireModeStateMachine[weapons.Length];
+    private Vector3 prevLeftPos;
+    private Vector3 prevRightPos;
+    private Vector3 leftVel;
+    private Vector3 rightVel;
 
-		// Create an independent firing state machine for each weapon.
-		for (int i = 0; i < weapons.Length; i++)
-		{
-			WeaponDefinition definition = weapons[i].Definition;
+    private InputAction leftGrabAction;
+    private InputAction rightGrabAction;
+    private InputAction fireAction;
+    private InputAction reloadAction;
 
-			if (definition == null)
-				continue;
+    private void Awake()
+    {
+        foreach (WeaponConfig w in weapons)
+            w.currentAmmo = w.magazineSize;
 
-			WeaponSettings settings = definition.settings;
+        leftGrabAction = new InputAction("LeftGrab", InputActionType.Button);
+        leftGrabAction.AddBinding("<Keyboard>/q");
+        leftGrabAction.AddBinding("<XRController>{LeftHand}/gripPressed");
 
-			stateMachines[i] = new FireModeStateMachine(
-				definition.defaultFireMode,
-				settings.roundsPerMinute,
-				settings.burstCount,
-				settings.magazineSize
-			);
-		}
-	}
+        rightGrabAction = new InputAction("RightGrab", InputActionType.Button);
+        rightGrabAction.AddBinding("<Keyboard>/e");
+        rightGrabAction.AddBinding("<XRController>{RightHand}/gripPressed");
 
+        fireAction = new InputAction("Fire", InputActionType.Button);
+        fireAction.AddBinding("<Mouse>/leftButton");
+        fireAction.AddBinding("<XRController>{RightHand}/triggerPressed");
+        fireAction.AddBinding("<XRController>{LeftHand}/triggerPressed");
 
-	private void Update()
-	{
-		Mouse mouse = Mouse.current;
-		Keyboard keyboard = Keyboard.current;
+        reloadAction = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
+    }
 
-		if (mouse == null)
-			return;
+    private void OnEnable()
+    {
+        leftGrabAction.Enable();
+        rightGrabAction.Enable();
+        fireAction.Enable();
+        reloadAction.Enable();
+    }
 
-		for (int i = 0; i < weapons.Length; i++)
-		{
-			GrabbableObject weapon = weapons[i];
+    private void OnDisable()
+    {
+        leftGrabAction.Disable();
+        rightGrabAction.Disable();
+        fireAction.Disable();
+        reloadAction.Disable();
+    }
 
-			if (weapon == null || !weapon.IsGrabbed)
-				continue;
+    private void Start()
+    {
+        if (leftHandRb != null) prevLeftPos = leftHandRb.position;
+        if (rightHandRb != null) prevRightPos = rightHandRb.position;
+    }
 
-			FireModeStateMachine state = stateMachines[i];
+    private void Update()
+    {
+        UpdateHandVelocities();
+        HandleGrab(leftHandRb, ref leftGrabbed, leftGrabAction, leftVel);
+        HandleGrab(rightHandRb, ref rightGrabbed, rightGrabAction, rightVel);
 
-			if (state == null)
-			{
-				Debug.LogError("Weapon has no firing state machine: " + weapon.name);
-				return;
-			}
+        if (reloadAction.WasPressedThisFrame())
+            ReloadActiveWeapons();
 
-			bool trigger = state.Mode == FireMode.Semi
-				? mouse.leftButton.wasPressedThisFrame
-				: mouse.leftButton.isPressed;
+        if (fireAction.WasPressedThisFrame())
+            TryFireActiveWeapons();
+    }
 
-			if (trigger)
-			{
-				Debug.Log("Fire input detected for: " + weapon.name);
+    private void UpdateHandVelocities()
+    {
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
 
-				if (state.TryFire(Time.time))
-				{
-					Debug.Log("Fire mode accepted shot: " + weapon.name);
+        if (leftHandRb != null)
+        {
+            leftVel = (leftHandRb.position - prevLeftPos) / dt;
+            prevLeftPos = leftHandRb.position;
+        }
 
-					weapon.Fire(bulletPool);
-					state.OnShotTriggered();
-				}
-				else
-				{
-					Debug.LogWarning("Shot rejected. Check ammo, reload or fire rate.");
-				}
-			}
+        if (rightHandRb != null)
+        {
+            rightVel = (rightHandRb.position - prevRightPos) / dt;
+            prevRightPos = rightHandRb.position;
+        }
+    }
 
-			if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
-			{
-				state.StartReload();
-				state.FinishReload();
-				Debug.Log("Weapon reloaded: " + weapon.name);
-			}
+    private void HandleGrab(Rigidbody handRb, ref GrabbableObject held, InputAction action, Vector3 handVelocity)
+    {
+        if (handRb == null) return;
 
-			if (keyboard != null && keyboard.jKey.wasPressedThisFrame)
-			{
-				state.SimulateJam();
-				Debug.Log("Weapon jammed: " + weapon.name);
-			}
+        if (action.WasPressedThisFrame() && held == null)
+        {
+            Collider[] hits = Physics.OverlapSphere(handRb.position, grabRadius);
+            GrabbableObject closest = null;
+            float bestDist = float.MaxValue;
 
-			break;
-		}
-	}
+            foreach (Collider col in hits)
+            {
+                GrabbableObject item = col.GetComponentInParent<GrabbableObject>();
+                if (item == null || item.IsGrabbed)
+                    continue;
 
+                float d = Vector3.Distance(handRb.position, item.transform.position);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    closest = item;
+                }
+            }
+
+            if (closest != null && closest.Grab(handRb))
+                held = closest;
+        }
+        else if (action.WasReleasedThisFrame() && held != null)
+        {
+            held.Release(handVelocity);
+            held = null;
+        }
+    }
+
+    private void TryFireActiveWeapons()
+    {
+        foreach (WeaponConfig w in weapons)
+        {
+            if (w.gunObject == null || !w.gunObject.IsGrabbed)
+                continue;
+            if (Time.time < w.nextFireTime || w.currentAmmo <= 0)
+                continue;
+
+            w.currentAmmo--;
+            w.nextFireTime = Time.time + w.fireCooldown;
+            w.gunObject.FireBullet(w.bulletPrefab, w.muzzleSpeed, w.damage);
+        }
+    }
+
+    private void ReloadActiveWeapons()
+    {
+        foreach (WeaponConfig w in weapons)
+        {
+            if (w.gunObject == null || !w.gunObject.IsGrabbed)
+                continue;
+
+            w.currentAmmo = w.magazineSize;
+        }
+    }
 }

@@ -1,98 +1,114 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Rigidbody))]
 public class GrabController : MonoBehaviour
 {
-    [Header("Grab Settings")]
+    [Header("Hands")]
+    [SerializeField] private Rigidbody leftHandRb;
+    [SerializeField] private Rigidbody rightHandRb;
     [SerializeField] private float grabRadius = 0.25f;
-    [SerializeField] private Key grabKey = Key.Q;
 
-    private Rigidbody handRb;
-    private GrabbableObject grabbedObject;
+    private GrabbableObject leftGrabbed;
+    private GrabbableObject rightGrabbed;
 
-    private Vector3 previousPosition;
-    private Vector3 handVelocity;
+    private Vector3 prevLeftPos;
+    private Vector3 prevRightPos;
+    private Vector3 leftVel;
+    private Vector3 rightVel;
+
+    private InputAction leftGrabAction;
+    private InputAction rightGrabAction;
 
     private void Awake()
     {
-        handRb = GetComponent<Rigidbody>();
+        leftGrabAction = new InputAction("LeftGrab", InputActionType.Button);
+        leftGrabAction.AddBinding("<Keyboard>/q");
+        leftGrabAction.AddBinding("<XRController>{LeftHand}/gripPressed");
+
+        rightGrabAction = new InputAction("RightGrab", InputActionType.Button);
+        rightGrabAction.AddBinding("<Keyboard>/e");
+        rightGrabAction.AddBinding("<XRController>{RightHand}/gripPressed");
+    }
+
+    private void OnEnable()
+    {
+        leftGrabAction.Enable();
+        rightGrabAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        leftGrabAction.Disable();
+        rightGrabAction.Disable();
     }
 
     private void Start()
     {
-        previousPosition = transform.position;
+        if (leftHandRb != null) prevLeftPos = leftHandRb.position;
+        if (rightHandRb != null) prevRightPos = rightHandRb.position;
     }
 
     private void Update()
     {
-        // Calculate hand velocity.
-        handVelocity =
-            (transform.position - previousPosition) / Time.deltaTime;
+        UpdateHandVelocities();
+        HandleGrab(leftHandRb, ref leftGrabbed, leftGrabAction, leftVel);
+        HandleGrab(rightHandRb, ref rightGrabbed, rightGrabAction, rightVel);
+    }
 
-        previousPosition = transform.position;
+    private void UpdateHandVelocities()
+    {
+        float dt = Mathf.Max(Time.deltaTime, 0.0001f);
 
-        if (Keyboard.current == null)
-            return;
-
-        // Grab.
-        if (Keyboard.current[grabKey].wasPressedThisFrame)
+        if (leftHandRb != null)
         {
-            TryGrab();
+            leftVel = (leftHandRb.position - prevLeftPos) / dt;
+            prevLeftPos = leftHandRb.position;
         }
 
-        // Release.
-        if (Keyboard.current[grabKey].wasReleasedThisFrame)
+        if (rightHandRb != null)
         {
-            ReleaseObject();
+            rightVel = (rightHandRb.position - prevRightPos) / dt;
+            prevRightPos = rightHandRb.position;
         }
     }
 
-    private void TryGrab()
+    private void HandleGrab(Rigidbody handRb, ref GrabbableObject held, InputAction action, Vector3 handVelocity)
     {
-        Collider[] nearbyObjects =
-            Physics.OverlapSphere(transform.position, grabRadius);
+        if (handRb == null) return;
 
-        GrabbableObject closestObject = null;
-        float closestDistance = float.MaxValue;
-
-        foreach (Collider col in nearbyObjects)
+        if (action.WasPressedThisFrame() && held == null)
         {
-            GrabbableObject grabbable =
-                col.GetComponentInParent<GrabbableObject>();
+            GrabbableObject closest = FindClosestGrabbable(handRb.position);
+            if (closest != null && closest.Grab(handRb))
+                held = closest;
+        }
+        else if (action.WasReleasedThisFrame() && held != null)
+        {
+            held.Release(handVelocity);
+            held = null;
+        }
+    }
 
-            if (grabbable == null || grabbable.IsGrabbed)
+    private GrabbableObject FindClosestGrabbable(Vector3 origin)
+    {
+        Collider[] hits = Physics.OverlapSphere(origin, grabRadius);
+        GrabbableObject closest = null;
+        float bestDist = float.MaxValue;
+
+        foreach (Collider col in hits)
+        {
+            GrabbableObject item = col.GetComponentInParent<GrabbableObject>();
+            if (item == null || item.IsGrabbed)
                 continue;
 
-            float distance =
-                Vector3.Distance(transform.position, grabbable.transform.position);
-
-            if (distance < closestDistance)
+            float d = Vector3.Distance(origin, item.transform.position);
+            if (d < bestDist)
             {
-                closestDistance = distance;
-                closestObject = grabbable;
+                bestDist = d;
+                closest = item;
             }
         }
 
-        if (closestObject != null && closestObject.Grab(handRb))
-        {
-            grabbedObject = closestObject;
-        }
-    }
-
-    private void ReleaseObject()
-    {
-        if (grabbedObject == null)
-            return;
-
-        grabbedObject.Release(handVelocity);
-        grabbedObject = null;
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(transform.position, grabRadius);
+        return closest;
     }
 }
