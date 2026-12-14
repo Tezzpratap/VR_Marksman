@@ -12,9 +12,10 @@ public class GrabbableObject : MonoBehaviour
     [SerializeField] private Transform muzzlePoint;
 
     public bool IsGrabbed { get; private set; }
-    public GameObject BulletPrefab => bulletPrefab;
+	public WeaponDefinition Definition => weaponDefinition;
+	[SerializeField] private WeaponDefinition weaponDefinition;
 
-    private void Awake()
+	private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         transform.SetParent(null, true);
@@ -102,39 +103,98 @@ public class GrabbableObject : MonoBehaviour
         return true;
     }
 
-    public void Fire(BulletPoolManager bulletPool, float muzzleVelocity, float damage)
-    {
-        if (bulletPool == null)
-        {
-            Debug.LogError("Cannot fire: no BulletPoolManager exists in the scene.", this);
-            return;
-        }
 
-        Transform muzzle = muzzlePoint != null ? muzzlePoint : transform;
-        Vector3 direction = muzzle.forward;
-        Vector3 origin;
-        if (muzzlePoint != null)
-        {
-            origin = muzzle.position + direction * 0.05f;
-        }
-        else
-        {
-            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
-            Bounds bounds = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-                bounds.Encapsulate(renderers[i].bounds);
+	/*public void Fire(BulletPoolManager bulletPool)
+	{
+		if (bulletPool == null)
+		{
+			Debug.LogError("BulletPoolManager is missing.", this);
+			return;
+		}
 
-            Vector3 extents = bounds.extents;
-            float forwardExtent = Mathf.Abs(direction.x) * extents.x +
-                                  Mathf.Abs(direction.y) * extents.y +
-                                  Mathf.Abs(direction.z) * extents.z;
-            origin = bounds.center + direction * (forwardExtent + 0.05f);
-        }
+		if (weaponDefinition == null)
+		{
+			Debug.LogError("Weapon Definition is missing: " + name, this);
+			return;
+		}
 
-        bulletPool.Spawn(origin, direction * muzzleVelocity, damage);
-    }
+		if (weaponDefinition.bulletPrefab == null)
+		{
+			Debug.LogError("Bullet Prefab is missing: " + name, this);
+			return;
+		}
 
-    public void Release(Vector3 handVelocity)
+		Transform muzzle = muzzlePoint != null
+			? muzzlePoint
+			: transform;
+
+		Vector3 direction = muzzle.forward;
+		Vector3 origin = muzzle.position + direction * 0.05f;
+
+		bulletPool.Spawn(
+			weaponDefinition.bulletPrefab,
+			origin,
+			direction * weaponDefinition.settings.muzzleVelocity,
+			weaponDefinition.damage,
+			weaponDefinition.bulletLifetime
+		);
+	}*/
+
+
+	public void Fire(BulletPoolManager bulletPool)
+	{
+		Debug.Log("FIRE METHOD CALLED: " + name);
+
+		if (bulletPool == null)
+		{
+			Debug.LogError("BulletPoolManager reference is NULL!");
+			return;
+		}
+
+		if (weaponDefinition == null)
+		{
+			Debug.LogError("Weapon Definition is NULL: " + name);
+			return;
+		}
+
+		if (weaponDefinition.bulletPrefab == null)
+		{
+			Debug.LogError("Bullet Prefab is NULL: " + name);
+			return;
+		}
+
+		Transform muzzle = muzzlePoint != null ? muzzlePoint : transform;
+
+		Vector3 direction = muzzle.forward;
+		Vector3 origin = muzzle.position + direction * 0.05f;
+
+		float speed = weaponDefinition.settings.muzzleVelocity;
+
+		Debug.Log(
+			"Spawning bullet: " + weaponDefinition.bulletPrefab.name +
+			" | Speed: " + speed +
+			" | Damage: " + weaponDefinition.damage +
+			" | Origin: " + origin
+		);
+
+		if (speed <= 0f)
+		{
+			Debug.LogError("Muzzle velocity is zero or negative!");
+			return;
+		}
+
+		bulletPool.Spawn(
+			weaponDefinition.bulletPrefab,
+			origin,
+			direction * speed,
+			weaponDefinition.damage,
+			weaponDefinition.bulletLifetime
+		);
+	}
+
+
+
+	public void Release(Vector3 handVelocity)
     {
         if (!IsGrabbed)
             return;

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: New Weapon Definition
+  m_EditorClassIdentifier: VRMarksman.Runtime::WeaponDefinition
+  weaponName: Mini_SMG
+  settings:
+    roundsPerMinute: 120
+    magazineSize: 20
+    burstCount: 2
+    mass: 0.4
+    muzzleVelocity: 350
+    recoil: 45
+  bulletPrefab: {fileID: 5649216475670180008, guid: 218f9172d89a65e4086eb72dff56b317, type: 3}
+  damage: 21
+  bulletLifetime: 5
+  defaultFireMode: 2

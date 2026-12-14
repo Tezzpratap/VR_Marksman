@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: New Weapon Definition 1
+  m_EditorClassIdentifier: VRMarksman.Runtime::WeaponDefinition
+  weaponName: Pistol
+  settings:
+    roundsPerMinute: 60
+    magazineSize: 9
+    burstCount: 1
+    mass: 0.2
+    muzzleVelocity: 350
+    recoil: 68
+  bulletPrefab: {fileID: 1276885512958874841, guid: 2dd9fa09e55f38d469aae601022afcd7, type: 3}
+  damage: 35
+  bulletLifetime: 5
+  defaultFireMode: 0

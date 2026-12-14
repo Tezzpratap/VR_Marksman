@@ -133,7 +133,7 @@ public struct BulletState
     public float Lifetime;
 }
 
-public class BulletPoolManager : MonoBehaviour
+/*public class BulletPoolManager : MonoBehaviour
 {
     [SerializeField] private int bulletCount = 500;
     [SerializeField] private Vector3 wind = new Vector3(0.15f, 0f, 0f);
@@ -243,7 +243,7 @@ public class BulletPoolManager : MonoBehaviour
         if (surface != null)
             _ = BallisticsMath.DamageAfterSurface(damage, surface.Type, surface.ResolveHit(new Ray(hit.point - hit.normal * 0.02f, hit.normal), hit.point, hit.normal));
     }
-}
+}*/
 
 public class VRMarksmanBootstrap : MonoBehaviour
 {
@@ -263,7 +263,7 @@ public class VRMarksmanBootstrap : MonoBehaviour
     }
 }
 
-public class WeaponManager : MonoBehaviour
+/*public class WeaponManager : MonoBehaviour
 {
     private readonly FireModeStateMachine[] stateMachines = new FireModeStateMachine[2];
     private GrabbableObject[] weapons;
@@ -316,4 +316,4 @@ public class WeaponManager : MonoBehaviour
         if (keyboard != null && keyboard.jKey.wasPressedThisFrame)
             stateMachines[0].SimulateJam();
     }
-}
+}*/

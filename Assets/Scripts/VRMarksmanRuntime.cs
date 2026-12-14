@@ -18,12 +18,25 @@ public struct WeaponSettings
     public float recoil;
 }
 
+
 [CreateAssetMenu(menuName = "VR Marksman/Weapon Definition")]
 public class WeaponDefinition : ScriptableObject
 {
-    public string weaponName = "Pistol";
-    public WeaponSettings settings;
+	[Header("Weapon Information")]
+	public string weaponName = "Weapon Name";
+
+	[Header("Weapon Settings")]
+	public WeaponSettings settings;
+
+	[Header("Ballistics")]
+	public GameObject bulletPrefab;
+	public float damage = 35f;
+	public float bulletLifetime = 5f;
+
+	[Header("Firing")]
+	public FireMode defaultFireMode = FireMode.Semi;
 }
+
 
 public sealed class FireModeStateMachine
 {
