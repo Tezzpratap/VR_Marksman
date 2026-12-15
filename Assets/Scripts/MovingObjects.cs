@@ -3,96 +3,102 @@ using UnityEngine;
 
 public class MovingObject : MonoBehaviour
 {
-    public enum TargetMode { Static, Moving, Scaling }
+	public enum TargetMode { Static, Moving, Scaling }
 
-    private static readonly List<MovingObject> ActiveTargets = new List<MovingObject>();
-    private static bool winShown;
+	private static readonly List<MovingObject> ActiveTargets = new List<MovingObject>();
+	private static bool winShown;
 
-    [Header("Target Settings")]
-    [SerializeField] private TargetMode mode = TargetMode.Moving;
-    [SerializeField] private float health = 25f;
-    [SerializeField] private GameObject winGamePanel;
+	[Header("Target Settings")]
+	[SerializeField] private TargetMode mode = TargetMode.Moving;
+	[SerializeField] private float health = 25f;
+	[Tooltip("If ON, one bullet hit destroys the target regardless of health.")]
+	[SerializeField] private bool destroyOnAnyHit = true;
+	[SerializeField] private GameObject winGamePanel;
 
-    [Header("Moving Settings")]
-    [SerializeField] private float moveSpeed = 3f;
-    [SerializeField] private Transform startPoint;
-    [SerializeField] private Transform endPoint;
+	[Header("Moving Settings")]
+	[SerializeField] private float moveSpeed = 3f;
+	[SerializeField] private Transform startPoint;
+	[SerializeField] private Transform endPoint;
 
-    [Header("Scaling Settings")]
-    [SerializeField] private float scaleSpeed = 2f;
-    [SerializeField] private Vector3 minScale = new Vector3(0.5f, 0.5f, 0.5f);
-    [SerializeField] private Vector3 maxScale = new Vector3(1.5f, 1.5f, 1.5f);
+	[Header("Scaling Settings")]
+	[SerializeField] private float scaleSpeed = 2f;
+	[SerializeField] private Vector3 minScale = new Vector3(0.5f, 0.5f, 0.5f);
+	[SerializeField] private Vector3 maxScale = new Vector3(1.5f, 1.5f, 1.5f);
 
-    private Vector3 currentTargetPos;
-    private bool movingForward = true;
-    private float scaleTimer;
-    private bool destroyedByPlayer;
+	private Vector3 currentTargetPos;
+	private bool movingForward = true;
+	private float scaleTimer;
+	private bool destroyedByPlayer;
 
-    private void OnEnable()
-    {
-        if (!ActiveTargets.Contains(this))
-            ActiveTargets.Add(this);
-    }
+	private void OnEnable()
+	{
+		if (!ActiveTargets.Contains(this))
+			ActiveTargets.Add(this);
+	}
 
-    private void OnDisable()
-    {
-        ActiveTargets.Remove(this);
-    }
+	private void OnDisable()
+	{
+		ActiveTargets.Remove(this);
+	}
 
-    private void Start()
-    {
-        winShown = false;
+	private void Start()
+	{
+		winShown = false;
 
-        if (winGamePanel != null)
-            winGamePanel.SetActive(false);
+		if (winGamePanel != null)
+			winGamePanel.SetActive(false);
 
-        if (mode == TargetMode.Moving && startPoint != null && endPoint != null)
-        {
-            transform.position = startPoint.position;
-            currentTargetPos = endPoint.position;
-        }
-    }
+		if (mode == TargetMode.Moving && startPoint != null && endPoint != null)
+		{
+			transform.position = startPoint.position;
+			currentTargetPos = endPoint.position;
+		}
+	}
 
-    private void Update()
-    {
-        if (mode == TargetMode.Moving && startPoint != null && endPoint != null)
-        {
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                currentTargetPos,
-                moveSpeed * Time.deltaTime
-            );
+	private void Update()
+	{
+		if (mode == TargetMode.Moving && startPoint != null && endPoint != null)
+		{
+			transform.position = Vector3.MoveTowards(
+				transform.position,
+				currentTargetPos,
+				moveSpeed * Time.deltaTime
+			);
 
-            if (Vector3.Distance(transform.position, currentTargetPos) < 0.01f)
-            {
-                movingForward = !movingForward;
-                currentTargetPos = movingForward ? endPoint.position : startPoint.position;
-            }
-        }
-        else if (mode == TargetMode.Scaling)
-        {
-            scaleTimer += Time.deltaTime * scaleSpeed;
-            float t = (Mathf.Sin(scaleTimer) + 1f) * 0.5f;
-            transform.localScale = Vector3.Lerp(minScale, maxScale, t);
-        }
-    }
+			if (Vector3.Distance(transform.position, currentTargetPos) < 0.01f)
+			{
+				movingForward = !movingForward;
+				currentTargetPos = movingForward ? endPoint.position : startPoint.position;
+			}
+		}
+		else if (mode == TargetMode.Scaling)
+		{
+			scaleTimer += Time.deltaTime * scaleSpeed;
+			float t = (Mathf.Sin(scaleTimer) + 1f) * 0.5f;
+			transform.localScale = Vector3.Lerp(minScale, maxScale, t);
+		}
+	}
 
-    public void TakeHit(float amount)
-    {
-        health -= amount;
-        if (health <= 0f && !destroyedByPlayer)
-        {
-            destroyedByPlayer = true;
-            ActiveTargets.Remove(this);
+	public void TakeHit(float amount)
+	{
+		if (destroyedByPlayer)
+			return;
 
-            if (ActiveTargets.Count == 0 && !winShown)
-            {
-                winShown = true;
-                if (winGamePanel != null)
-                    winGamePanel.SetActive(true);
-            }
+		health -= amount;
 
-            Destroy(gameObject);
-        }
-    }
+		if (destroyOnAnyHit || health <= 0f)
+		{
+			destroyedByPlayer = true;
+			ActiveTargets.Remove(this);
+
+			if (ActiveTargets.Count == 0 && !winShown)
+			{
+				winShown = true;
+				if (winGamePanel != null)
+					winGamePanel.SetActive(true);
+			}
+
+			Destroy(gameObject);
+		}
+	}
 }
