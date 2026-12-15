@@ -24,7 +24,7 @@ public class GrabbableObject : MonoBehaviour
 	private Quaternion handLocalRotation;
 	private Quaternion muzzleLocalRotation;
 
-	private Vector3 originalLocalScale;
+	private Vector3 originalWorldScale;
 	private bool originalIsKinematic;
 	private bool originalUseGravity;
 
@@ -44,7 +44,7 @@ public class GrabbableObject : MonoBehaviour
 		rb = GetComponent<Rigidbody>();
 		ownColliders = GetComponentsInChildren<Collider>();
 
-		originalLocalScale = transform.localScale;
+		originalWorldScale = transform.lossyScale;
 		originalIsKinematic = rb.isKinematic;
 		originalUseGravity = rb.useGravity;
 
@@ -71,6 +71,9 @@ public class GrabbableObject : MonoBehaviour
 		Quaternion localGripRotation = gripPoint != null
 			? Quaternion.Inverse(transform.rotation) * gripPoint.rotation
 			: Quaternion.identity;
+
+		transform.SetParent(null, true);
+		transform.localScale = originalWorldScale;
 
 		Vector3 handOffset = isLeftHand ? leftHandRotationOffset : rightHandRotationOffset;
 
@@ -135,7 +138,7 @@ public class GrabbableObject : MonoBehaviour
 			targetRot = Quaternion.Slerp(targetRot, camRot, Mathf.SmoothStep(0f, 1f, alignBlend));
 		}
 
-		transform.localScale = originalLocalScale;
+		transform.localScale = originalWorldScale;
 
 		rb.MovePosition(targetPos);
 		rb.MoveRotation(targetRot);
@@ -150,7 +153,7 @@ public class GrabbableObject : MonoBehaviour
 		heldHand = null;
 		ResetAimState();
 
-		transform.localScale = originalLocalScale;
+		transform.localScale = originalWorldScale;
 
 		rb.isKinematic = originalIsKinematic;
 		rb.useGravity = originalUseGravity;
@@ -175,16 +178,19 @@ public class GrabbableObject : MonoBehaviour
 	/// <summary>
 	/// Spawns a bullet at the muzzle and sends it toward where the camera is looking.
 	/// </summary>
-	public void FireBullet(
+	public bool FireBullet(
 		GameObject bulletPrefab,
 		float speed,
 		float damage,
 		Transform cameraTransform,
 		float convergeDistance,
-		Collider ignoreCollider)
+		Collider[] ignoreColliders)
 	{
 		if (bulletPrefab == null)
-			return;
+		{
+			Debug.LogError($"Cannot fire {name}: bullet prefab is not assigned.", this);
+			return false;
+		}
 
 		Transform muzzle = muzzlePoint != null ? muzzlePoint : transform;
 
@@ -207,15 +213,17 @@ public class GrabbableObject : MonoBehaviour
 
 		GameObject bulletObj = Instantiate(bulletPrefab, spawnPos, Quaternion.LookRotation(dir));
 
-		// Bullet must not collide with the gun or the player that fired it.
 		Collider[] bulletColliders = bulletObj.GetComponentsInChildren<Collider>();
 		foreach (Collider bc in bulletColliders)
 		{
 			foreach (Collider oc in ownColliders)
 				if (oc != null) Physics.IgnoreCollision(bc, oc);
 
-			if (ignoreCollider != null)
-				Physics.IgnoreCollision(bc, ignoreCollider);
+			if (ignoreColliders == null)
+				continue;
+
+			foreach (Collider ignoreCollider in ignoreColliders)
+				if (ignoreCollider != null) Physics.IgnoreCollision(bc, ignoreCollider);
 		}
 
 		PhysicsBullet bullet = bulletObj.GetComponent<PhysicsBullet>();
@@ -229,5 +237,7 @@ public class GrabbableObject : MonoBehaviour
 			bulletRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 			bulletRb.velocity = dir * speed;
 		}
+
+		return true;
 	}
 }

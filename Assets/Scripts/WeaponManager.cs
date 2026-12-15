@@ -38,7 +38,7 @@ public class WeaponManager : MonoBehaviour
 
 	private GrabbableObject leftGrabbed;
 	private GrabbableObject rightGrabbed;
-	private Collider playerCollider;
+	private Collider[] playerColliders;
 
 	private Vector3 prevLeftPos;
 	private Vector3 prevRightPos;
@@ -98,8 +98,19 @@ public class WeaponManager : MonoBehaviour
 		if (playerCamera == null && Camera.main != null)
 			playerCamera = Camera.main.transform;
 
-		if (playerCamera != null)
-			playerCollider = playerCamera.GetComponentInParent<CharacterController>();
+		List<Collider> colliders = new List<Collider>();
+		if (leftHandRb != null)
+			colliders.AddRange(leftHandRb.GetComponentsInChildren<Collider>());
+		if (rightHandRb != null)
+			colliders.AddRange(rightHandRb.GetComponentsInChildren<Collider>());
+
+		CharacterController characterController = playerCamera != null
+			? playerCamera.GetComponentInParent<CharacterController>()
+			: null;
+		if (characterController != null)
+			colliders.AddRange(characterController.GetComponentsInChildren<Collider>());
+
+		playerColliders = colliders.FindAll(collider => collider != null).ToArray();
 
 		if (leftHandRb != null)
 			prevLeftPos = leftHandRb.transform.position;
@@ -120,7 +131,7 @@ public class WeaponManager : MonoBehaviour
 		if (reloadAction.WasPressedThisFrame())
 			ReloadActiveWeapons();
 
-		if (fireAction.WasPressedThisFrame())
+		if (fireAction.IsPressed())
 			TryFireActiveWeapons();
 	}
 
@@ -166,37 +177,39 @@ public class WeaponManager : MonoBehaviour
 		if (handRb == null)
 			return;
 
-		if (action.WasPressedThisFrame() && held == null)
-		{
-			Vector3 origin = handRb.transform.position;
-			Collider[] hits = Physics.OverlapSphere(origin, grabRadius);
-			GrabbableObject closest = null;
-			float bestDist = float.MaxValue;
+		if (!action.WasPressedThisFrame())
+			return;
 
-			foreach (Collider col in hits)
-			{
-				GrabbableObject item = col.GetComponentInParent<GrabbableObject>();
-
-				if (item == null || item.IsGrabbed)
-					continue;
-
-				float d = Vector3.Distance(origin, item.transform.position);
-
-				if (d < bestDist)
-				{
-					bestDist = d;
-					closest = item;
-				}
-			}
-
-			if (closest != null && closest.Grab(handRb, isLeftHand))
-				held = closest;
-		}
-		else if (action.WasReleasedThisFrame() && held != null)
+		if (held != null)
 		{
 			held.Release(handVelocity);
 			held = null;
+			return;
 		}
+
+		Vector3 origin = handRb.transform.position;
+		Collider[] hits = Physics.OverlapSphere(origin, grabRadius);
+		GrabbableObject closest = null;
+		float bestDist = float.MaxValue;
+
+		foreach (Collider col in hits)
+		{
+			GrabbableObject item = col.GetComponentInParent<GrabbableObject>();
+
+			if (item == null || item.IsGrabbed)
+				continue;
+
+			float d = Vector3.Distance(origin, item.transform.position);
+
+			if (d < bestDist)
+			{
+				bestDist = d;
+				closest = item;
+			}
+		}
+
+		if (closest != null && closest.Grab(handRb, isLeftHand))
+			held = closest;
 	}
 
 	private void TryFireActiveWeapons()
@@ -209,15 +222,17 @@ public class WeaponManager : MonoBehaviour
 			if (Time.time < w.nextFireTime || w.currentAmmo <= 0)
 				continue;
 
-			w.currentAmmo--;
-			w.nextFireTime = Time.time + w.fireCooldown;
-			w.gunObject.FireBullet(
+			if (!w.gunObject.FireBullet(
 				w.bulletPrefab,
 				w.muzzleSpeed,
 				w.damage,
 				playerCamera,
 				convergeDistance,
-				playerCollider);
+				playerColliders))
+				continue;
+
+			w.currentAmmo--;
+			w.nextFireTime = Time.time + w.fireCooldown;
 		}
 	}
 
