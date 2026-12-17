@@ -318,6 +318,11 @@ MonoBehaviour:
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
   m_symmetricProjection: 0
+  m_optimizeMultiviewRenderRegions: 0
+  m_multiviewRenderRegionsOptimizationMode: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
+  m_foveatedRenderingApi: 0
+  m_useOpenXRPredictedTime: 0
 --- !u!114 &-1270415232112288157
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -722,6 +727,7 @@ MonoBehaviour:
   - {fileID: 2175666102365825325}
   - {fileID: -1096319405548057153}
   - {fileID: 8369779849038165450}
+  - {fileID: -9126957552528729040}
   - {fileID: 7538107953286916197}
   - {fileID: 3586028079331557466}
   - {fileID: -5503363631701413265}
@@ -747,6 +753,11 @@ MonoBehaviour:
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
   m_symmetricProjection: 0
+  m_optimizeMultiviewRenderRegions: 0
+  m_multiviewRenderRegionsOptimizationMode: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
+  m_foveatedRenderingApi: 0
+  m_useOpenXRPredictedTime: 0
 --- !u!114 &4633717636064710959
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -872,6 +883,8 @@ MonoBehaviour:
   lateLatchingMode: 0
   lateLatchingDebug: 0
   optimizeMultiviewRenderRegions: 0
+  m_multiviewRenderRegionsOptimizationMode: 0
+  m_hasMigratedMultiviewRenderRegions: 1
   spacewarpMotionVectorTextureFormat: 0
 --- !u!114 &7257472820506223553
 MonoBehaviour:
@@ -941,6 +954,7 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
+  m_UseRightHandedNDC: 0
 --- !u!114 &8369779849038165450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -976,9 +990,12 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
+  - {fileID: 8172358003803876420}
+  - {fileID: 7257472820506223553}
   - {fileID: 5818172359987822840}
   - {fileID: 5417458543693398428}
   - {fileID: -8334752435805767733}
+  - {fileID: -169291270426779366}
   - {fileID: 2713710826993717636}
   - {fileID: -823245656358021441}
   - {fileID: -2521438486546266947}
@@ -1002,6 +1019,11 @@ MonoBehaviour:
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
   m_symmetricProjection: 0
+  m_optimizeMultiviewRenderRegions: 0
+  m_multiviewRenderRegionsOptimizationMode: 0
+  m_hasMigratedMultiviewRenderRegionSetting: 1
+  m_foveatedRenderingApi: 0
+  m_useOpenXRPredictedTime: 0
 --- !u!114 &8623302804806141608
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -87,7 +87,7 @@ public class GrabbableObject : MonoBehaviour
 			? Quaternion.Inverse(transform.rotation) * muzzlePoint.rotation
 			: Quaternion.identity;
 
-		rb.velocity = Vector3.zero;
+		rb.linearVelocity = Vector3.zero;
 		rb.angularVelocity = Vector3.zero;
 		rb.useGravity = false;
 		rb.isKinematic = true;
@@ -160,7 +160,7 @@ public class GrabbableObject : MonoBehaviour
 
 		if (!rb.isKinematic)
 		{
-			rb.velocity = throwVelocity;
+			rb.linearVelocity = throwVelocity;
 			rb.angularVelocity = Vector3.zero;
 		}
 	}
@@ -235,7 +235,7 @@ public class GrabbableObject : MonoBehaviour
 		{
 			bulletRb.useGravity = true;
 			bulletRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-			bulletRb.velocity = dir * speed;
+			bulletRb.linearVelocity = dir * speed;
 		}
 
 		return true;
